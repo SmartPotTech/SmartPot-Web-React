@@ -9,14 +9,19 @@ updates:
     # La web corre en Node 24 LTS: los tipos y la imagen de Node 25+ no se proponen.
     ignore:
       - dependency-name: "@types/node"
-        versions: [ ">= 25" ]
+        versions: [">= 25"]
     groups:
       react:
-        patterns: [ "react", "react-dom", "@types/react", "@types/react-dom" ]
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       lint:
-        patterns: [ "eslint", "@eslint/*", "typescript-eslint", "eslint-plugin-*" ]
+        patterns: [
+          "eslint",
+          "@eslint/*",
+          "typescript-eslint",
+          "eslint-plugin-*",
+        ]
       test:
-        patterns: [ "vitest", "@testing-library/*", "jsdom" ]
+        patterns: ["vitest", "@testing-library/*", "jsdom"]
 
   - package-ecosystem: "docker"
     directory: "/"
@@ -26,7 +31,7 @@ updates:
       prefix: "deps"
     ignore:
       - dependency-name: "node"
-        versions: [ ">= 25" ]
+        versions: [">= 25"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
