@@ -1,7 +1,11 @@
-import {useState} from "react";
-import {ApiError} from "../../lib/api/client";
-import {commandApi} from "../../lib/api/services";
-import type {ActuatorType, BulkCommandResult, CommandAction} from "../../lib/api/types";
+import { useState } from "react";
+import { ApiError } from "../../lib/api/client";
+import { commandApi } from "../../lib/api/services";
+import type {
+    ActuatorType,
+    BulkCommandResult,
+    CommandAction,
+} from "../../lib/api/types";
 
 export interface BulkOrder {
     actuatorType: ActuatorType;
@@ -24,11 +28,15 @@ export function useBulkCommand(onDone?: () => void) {
             onDone?.();
         } catch (caught) {
             setResult(null);
-            setError(caught instanceof ApiError ? caught.message : "No se pudo enviar la orden");
+            setError(
+                caught instanceof ApiError
+                    ? caught.message
+                    : "No se pudo enviar la orden",
+            );
         } finally {
             setSending(null);
         }
     }
 
-    return {send, sending, result, error, clear: () => setResult(null)};
+    return { send, sending, result, error, clear: () => setResult(null) };
 }

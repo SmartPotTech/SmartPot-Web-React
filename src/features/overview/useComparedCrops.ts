@@ -1,6 +1,6 @@
-import {useState} from "react";
-import {CROP_COLORS, MAX_COMPARED} from "../../lib/catalog";
-import type {Crop} from "../../lib/api/types";
+import { useState } from "react";
+import { CROP_COLORS, MAX_COMPARED } from "../../lib/catalog";
+import type { Crop } from "../../lib/api/types";
 
 /**
  * Cultivos incluidos en la comparación, cada uno con un color que conserva mientras siga
@@ -8,10 +8,14 @@ import type {Crop} from "../../lib/api/types";
  */
 export function useComparedCrops(crops: Crop[]) {
     const [slots, setSlots] = useState<Record<string, number> | null>(null);
-    const current = slots ?? Object.fromEntries(crops.slice(0, MAX_COMPARED).map((crop, index) => [crop.id, index]));
+    const current =
+        slots ??
+        Object.fromEntries(
+            crops.slice(0, MAX_COMPARED).map((crop, index) => [crop.id, index]),
+        );
 
     function toggle(cropId: string) {
-        const next = {...current};
+        const next = { ...current };
         if (cropId in next) {
             delete next[cropId];
         } else {

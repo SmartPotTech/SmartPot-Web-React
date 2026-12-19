@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 
 interface InstallPromptEvent extends Event {
     prompt: () => Promise<void>;
@@ -28,7 +28,10 @@ export function registerServiceWorker() {
 }
 
 export function isStandalone(): boolean {
-    return window.matchMedia?.("(display-mode: standalone)").matches || "standalone" in navigator;
+    return (
+        window.matchMedia?.("(display-mode: standalone)").matches ||
+        "standalone" in navigator
+    );
 }
 
 export function isIos(): boolean {
@@ -56,5 +59,9 @@ export function useInstallPrompt() {
         return choice.outcome === "accepted";
     };
 
-    return {available, install, iosHint: !available && isIos() && !isStandalone()};
+    return {
+        available,
+        install,
+        iosHint: !available && isIos() && !isStandalone(),
+    };
 }

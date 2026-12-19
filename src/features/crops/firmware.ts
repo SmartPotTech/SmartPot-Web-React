@@ -1,4 +1,4 @@
-import type {DeviceCredentials} from "../../lib/api/types";
+import type { DeviceCredentials } from "../../lib/api/types";
 
 /** Dónde corre el firmware: un ESP32 físico en tu red o el ESP32 simulado de Wokwi. */
 export type FirmwareTarget = "esp32" | "wokwi";
@@ -10,12 +10,18 @@ export const WOKWI_PROJECT = "https://wokwi.com/projects/408863167711709185";
 export const BROKER_CA_PATH = "/ca.crt";
 
 /** config.py del firmware: la red WiFi, el bloque SMARTPOT del cultivo y la CA del broker en BROKER. */
-export function firmwareConfig(credentials: DeviceCredentials, target: FirmwareTarget = "esp32",
-                               caCertificate?: string): string {
-    const wifi = target === "wokwi"
-        ? `WIFI = {\n    "ssid": "Wokwi-GUEST",\n    "password": "",\n}`
-        : `WIFI = {\n    "ssid": "<NOMBRE_DE_TU_RED>",\n    "password": "<CLAVE_DE_TU_RED>",\n}`;
-    const ca = credentials.tls ? (caCertificate?.trim() || "<CA_DE_SMARTPOT>") : "";
+export function firmwareConfig(
+    credentials: DeviceCredentials,
+    target: FirmwareTarget = "esp32",
+    caCertificate?: string,
+): string {
+    const wifi =
+        target === "wokwi"
+            ? `WIFI = {\n    "ssid": "Wokwi-GUEST",\n    "password": "",\n}`
+            : `WIFI = {\n    "ssid": "<NOMBRE_DE_TU_RED>",\n    "password": "<CLAVE_DE_TU_RED>",\n}`;
+    const ca = credentials.tls
+        ? caCertificate?.trim() || "<CA_DE_SMARTPOT>"
+        : "";
     return `${wifi}
 
 SMARTPOT = {

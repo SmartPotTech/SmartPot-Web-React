@@ -1,4 +1,4 @@
-import {API_URL} from "../../config/env";
+import { API_URL } from "../../config/env";
 
 const TIMEOUT_MS = 15_000;
 
@@ -6,7 +6,11 @@ export class ApiError extends Error {
     readonly status: number;
     readonly fields: Record<string, string>;
 
-    constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    constructor(
+        status: number,
+        message: string,
+        fields: Record<string, string> = {},
+    ) {
         super(message);
         this.name = "ApiError";
         this.status = status;
@@ -19,7 +23,7 @@ interface ApiHooks {
     onUnauthorized: () => void;
 }
 
-let hooks: ApiHooks = {getToken: () => null, onUnauthorized: () => undefined};
+let hooks: ApiHooks = { getToken: () => null, onUnauthorized: () => undefined };
 
 export function configureApi(next: ApiHooks) {
     hooks = next;
@@ -43,13 +47,24 @@ const FALLBACK_MESSAGES: Record<number, string> = {
     503: "El servicio no está disponible en este momento.",
 };
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    const {method = "GET", body, auth = true, signal, accept = "json"} = options;
+export async function request<T>(
+    path: string,
+    options: RequestOptions = {},
+): Promise<T> {
+    const {
+        method = "GET",
+        body,
+        auth = true,
+        signal,
+        accept = "json",
+    } = options;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
-    signal?.addEventListener("abort", () => controller.abort(), {once: true});
+    signal?.addEventListener("abort", () => controller.abort(), { once: true });
 
-    const headers: Record<string, string> = {Accept: accept === "json" ? "application/json" : "text/csv"};
+    const headers: Record<string, string> = {
+        Accept: accept === "json" ? "application/json" : "text/csv",
+    };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     const token = auth ? hooks.getToken() : null;
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -65,9 +80,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     } catch (error) {
         if (signal?.aborted) throw error;
         const offline = typeof navigator !== "undefined" && !navigator.onLine;
-        throw new ApiError(0, offline
-            ? "Estás sin conexión. Revisa tu internet e inténtalo de nuevo."
-            : "No pudimos conectar con SmartPot. Inténtalo de nuevo en unos segundos.");
+        throw new ApiError(
+            0,
+            offline
+                ? "Estás sin conexión. Revisa tu internet e inténtalo de nuevo."
+                : "No pudimos conectar con SmartPot. Inténtalo de nuevo en unos segundos.",
+        );
     } finally {
         clearTimeout(timeout);
     }
@@ -75,12 +93,15 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     if (response.status === 401 && token) hooks.onUnauthorized();
 
     if (!response.ok) {
-        let message = FALLBACK_MESSAGES[response.status] ?? "Ocurrió un error inesperado.";
+        let message =
+            FALLBACK_MESSAGES[response.status] ??
+            "Ocurrió un error inesperado.";
         let fields: Record<string, string> = {};
         try {
             const data = await response.json();
             if (typeof data?.message === "string") message = data.message;
-            if (data?.fields && typeof data.fields === "object") fields = data.fields;
+            if (data?.fields && typeof data.fields === "object")
+                fields = data.fields;
         } catch {
             // El cuerpo no es JSON: se usa el mensaje por defecto.
         }

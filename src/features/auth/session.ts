@@ -1,4 +1,4 @@
-import type {AuthResponse, User} from "../../lib/api/types";
+import type { AuthResponse, User } from "../../lib/api/types";
 
 const KEY = "smartpot.session";
 
@@ -43,11 +43,18 @@ export function loadSession(now: number = Date.now()): Session | null {
 
 /** Con «mantener sesión» se guarda en localStorage; si no, solo dura mientras la pestaña esté abierta. */
 export function saveSession(auth: AuthResponse, remember: boolean): Session {
-    const session: Session = {token: auth.token, expiresAt: auth.expiresAt, user: auth.user};
+    const session: Session = {
+        token: auth.token,
+        expiresAt: auth.expiresAt,
+        user: auth.user,
+    };
     clearSession();
     currentToken = session.token;
     try {
-        (remember ? window.localStorage : window.sessionStorage).setItem(KEY, JSON.stringify(session));
+        (remember ? window.localStorage : window.sessionStorage).setItem(
+            KEY,
+            JSON.stringify(session),
+        );
     } catch {
         // Sin almacenamiento la sesión vive solo en memoria.
     }
@@ -58,7 +65,11 @@ export function updateStoredUser(user: User) {
     for (const storage of storages()) {
         try {
             const raw = storage.getItem(KEY);
-            if (raw) storage.setItem(KEY, JSON.stringify({...JSON.parse(raw), user}));
+            if (raw)
+                storage.setItem(
+                    KEY,
+                    JSON.stringify({ ...JSON.parse(raw), user }),
+                );
         } catch {
             // Se ignora: el usuario en memoria ya está actualizado.
         }

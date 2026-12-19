@@ -1,12 +1,13 @@
-import type {ButtonHTMLAttributes, ReactNode} from "react";
-import {Spinner} from "./Spinner";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Spinner } from "./Spinner";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "light";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
     primary: "bg-leaf-700 text-white hover:bg-leaf-800 disabled:bg-leaf-700/50",
-    secondary: "border border-line bg-white text-ink hover:border-leaf-500 hover:text-leaf-800",
+    secondary:
+        "border border-line bg-white text-ink hover:border-leaf-500 hover:text-leaf-800",
     ghost: "text-leaf-800 hover:bg-leaf-50",
     danger: "bg-danger-500 text-white hover:bg-danger-600 disabled:bg-danger-500/50",
     /** Sobre fondos verdes oscuros (encabezados de página). */
@@ -27,9 +28,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function Button({
-                           variant = "primary", size = "md", loading = false, icon, className = "", children,
-                           disabled, type = "button", ...props
-                       }: ButtonProps) {
+    variant = "primary",
+    size = "md",
+    loading = false,
+    icon,
+    className = "",
+    children,
+    disabled,
+    type = "button",
+    ...props
+}: ButtonProps) {
     return (
         <button
             type={type}
@@ -38,7 +46,7 @@ export function Button({
         disabled:cursor-not-allowed ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
             {...props}
         >
-            {loading ? <Spinner size={16}/> : icon}
+            {loading ? <Spinner size={16} /> : icon}
             {children}
         </button>
     );

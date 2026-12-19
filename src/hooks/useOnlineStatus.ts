@@ -1,4 +1,4 @@
-import {useSyncExternalStore} from "react";
+import { useSyncExternalStore } from "react";
 
 function subscribe(callback: () => void) {
     window.addEventListener("online", callback);
@@ -10,5 +10,9 @@ function subscribe(callback: () => void) {
 }
 
 export function useOnlineStatus(): boolean {
-    return useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+    return useSyncExternalStore(
+        subscribe,
+        () => navigator.onLine,
+        () => true,
+    );
 }

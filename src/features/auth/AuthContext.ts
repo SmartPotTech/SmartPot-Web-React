@@ -1,5 +1,5 @@
-import {createContext, useContext} from "react";
-import type {AuthResponse, User} from "../../lib/api/types";
+import { createContext, useContext } from "react";
+import type { AuthResponse, User } from "../../lib/api/types";
 
 export interface AuthState {
     user: User | null;

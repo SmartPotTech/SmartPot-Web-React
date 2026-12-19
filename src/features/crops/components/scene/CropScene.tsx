@@ -1,16 +1,16 @@
-import {type ReactNode, useId} from "react";
+import { type ReactNode, useId } from "react";
 import type {
     ActuatorType,
     CropForm,
     CropType,
     PlacementSetting,
     SunExposure,
-    WeatherCondition
+    WeatherCondition,
 } from "../../../../lib/api/types";
-import {Backdrop, GROUND, HEIGHT, Shelter, WIDTH} from "./Backdrop";
-import {Doser, Fan, GrowLight, Humidifier, WaterPump} from "./Equipment";
-import type {Vigor} from "../../live";
-import {Plant} from "./Plant";
+import { Backdrop, GROUND, HEIGHT, Shelter, WIDTH } from "./Backdrop";
+import { Doser, Fan, GrowLight, Humidifier, WaterPump } from "./Equipment";
+import type { Vigor } from "../../live";
+import { Plant } from "./Plant";
 
 export interface CropSceneProps {
     form: CropForm;
@@ -44,29 +44,78 @@ const OUTLINE = "#B9C7CE";
 
 function soilColor(moisture: number | undefined): string {
     const t = Math.min(1, Math.max(0, (moisture ?? 60) / 100));
-    const mix = (dry: number, wet: number) => Math.round(dry + (wet - dry) * t).toString(16).padStart(2, "0");
+    const mix = (dry: number, wet: number) =>
+        Math.round(dry + (wet - dry) * t)
+            .toString(16)
+            .padStart(2, "0");
     return `#${mix(0xc9, 0x5a)}${mix(0xa2, 0x3e)}${mix(0x7e, 0x2c)}`;
 }
 
-function Reservoir({x, y, w}: { x: number; y: number; w: number }) {
+function Reservoir({ x, y, w }: { x: number; y: number; w: number }) {
     const h = GROUND - y;
     return (
         <g data-part="reservoir">
-            <rect x={x} y={y} width={w} height={h} rx="4" fill="#FFFFFF" stroke={OUTLINE} strokeWidth="2"/>
-            <rect x={x + 3} y={y + h * 0.3} width={w - 6} height={h * 0.7 - 3} rx="2" fill="#2D9CDB" opacity="0.35"/>
-            <line x1={x} y1={y} x2={x + w} y2={y} stroke="#8FA3AE" strokeWidth="3" strokeLinecap="round"/>
+            <rect
+                x={x}
+                y={y}
+                width={w}
+                height={h}
+                rx="4"
+                fill="#FFFFFF"
+                stroke={OUTLINE}
+                strokeWidth="2"
+            />
+            <rect
+                x={x + 3}
+                y={y + h * 0.3}
+                width={w - 6}
+                height={h * 0.7 - 3}
+                rx="2"
+                fill="#2D9CDB"
+                opacity="0.35"
+            />
+            <line
+                x1={x}
+                y1={y}
+                x2={x + w}
+                y2={y}
+                stroke="#8FA3AE"
+                strokeWidth="3"
+                strokeLinecap="round"
+            />
         </g>
     );
 }
 
-function Dosers({parts, slots, lid}: { parts: Parts; slots: [number, number]; lid: number }) {
+function Dosers({
+    parts,
+    slots,
+    lid,
+}: {
+    parts: Parts;
+    slots: [number, number];
+    lid: number;
+}) {
     return (
         <>
             {parts.has("NUTRIENT_DOSER") && (
-                <Doser type="NUTRIENT_DOSER" x={slots[0]} y={lid} dropY={lid + 5} on={parts.on("NUTRIENT_DOSER")}/>
+                <Doser
+                    type="NUTRIENT_DOSER"
+                    x={slots[0]}
+                    y={lid}
+                    dropY={lid + 5}
+                    on={parts.on("NUTRIENT_DOSER")}
+                />
             )}
-            {parts.has("PH_DOSER") &&
-                <Doser type="PH_DOSER" x={slots[1]} y={lid} dropY={lid + 5} on={parts.on("PH_DOSER")}/>}
+            {parts.has("PH_DOSER") && (
+                <Doser
+                    type="PH_DOSER"
+                    x={slots[1]}
+                    y={lid}
+                    dropY={lid + 5}
+                    on={parts.on("PH_DOSER")}
+                />
+            )}
         </>
     );
 }
@@ -75,16 +124,30 @@ function Dosers({parts, slots, lid}: { parts: Parts; slots: [number, number]; li
 function PotSystem(parts: Parts) {
     return (
         <g data-form="POT">
-            <Reservoir x={108} y={170} w={144}/>
+            <Reservoir x={108} y={170} w={144} />
             {parts.has("WATER_PUMP") && (
-                <WaterPump x={124} y={189} on={parts.on("WATER_PUMP")} pipes={["M124 182 L124 100 L160 100 L160 108"]}
-                           drips={[[160, 111], [160, 116]]}/>
+                <WaterPump
+                    x={124}
+                    y={189}
+                    on={parts.on("WATER_PUMP")}
+                    pipes={["M124 182 L124 100 L160 100 L160 108"]}
+                    drips={[
+                        [160, 111],
+                        [160, 116],
+                    ]}
+                />
             )}
-            <path d="M146 124 L214 124 L206 170 L154 170 Z" fill="#D9734E"/>
-            <ellipse cx="180" cy="124" rx="34" ry="4" fill={parts.soil}/>
-            <Plant type={parts.type} x={180} y={122} scale={1.05} vigor={parts.vigor}/>
-            <rect x="140" y="118" width="80" height="9" rx="3" fill="#B85A38"/>
-            <Dosers parts={parts} slots={[224, 242]} lid={170}/>
+            <path d="M146 124 L214 124 L206 170 L154 170 Z" fill="#D9734E" />
+            <ellipse cx="180" cy="124" rx="34" ry="4" fill={parts.soil} />
+            <Plant
+                type={parts.type}
+                x={180}
+                y={122}
+                scale={1.05}
+                vigor={parts.vigor}
+            />
+            <rect x="140" y="118" width="80" height="9" rx="3" fill="#B85A38" />
+            <Dosers parts={parts} slots={[224, 242]} lid={170} />
         </g>
     );
 }
@@ -97,47 +160,124 @@ function NftSystem(parts: Parts) {
     const flowing = parts.on("WATER_PUMP");
     return (
         <g data-form="NFT">
-            {[80, 290].map((x) => <line key={x} x1={x} y1={60} x2={x} y2={GROUND} stroke="#5B6B63" strokeWidth="3"/>)}
-            <Reservoir x={168} y={172} w={108}/>
+            {[80, 290].map((x) => (
+                <line
+                    key={x}
+                    x1={x}
+                    y1={60}
+                    x2={x}
+                    y2={GROUND}
+                    stroke="#5B6B63"
+                    strokeWidth="3"
+                />
+            ))}
+            <Reservoir x={168} y={172} w={108} />
             {parts.has("WATER_PUMP") && (
-                <WaterPump x={262} y={190} on={flowing} pipes={[
-                    "M262 183 L262 178 L300 178 L300 74 L286 74", "M300 110 L286 110", "M300 146 L286 146",
-                    "M84 74 L68 74 L68 160 L178 160 L178 172", "M84 110 L68 110", "M84 146 L68 146",
-                ]}/>
+                <WaterPump
+                    x={262}
+                    y={190}
+                    on={flowing}
+                    pipes={[
+                        "M262 183 L262 178 L300 178 L300 74 L286 74",
+                        "M300 110 L286 110",
+                        "M300 146 L286 146",
+                        "M84 74 L68 74 L68 160 L178 160 L178 172",
+                        "M84 110 L68 110",
+                        "M84 146 L68 146",
+                    ]}
+                />
             )}
             {tubes.map((y) => (
                 <g key={y}>
-                    <rect x="84" y={y - 7} width="202" height="14" rx="7" fill="#FFFFFF" stroke={OUTLINE}
-                          strokeWidth="2"/>
-                    <line x1="90" y1={y + 3} x2="280" y2={y + 3} stroke={flowing ? "#2D9CDB" : "#E3F2FB"}
-                          strokeWidth="2.5"
-                          strokeDasharray={flowing ? "6 4" : undefined} className={flowing ? "scene-flow" : undefined}/>
+                    <rect
+                        x="84"
+                        y={y - 7}
+                        width="202"
+                        height="14"
+                        rx="7"
+                        fill="#FFFFFF"
+                        stroke={OUTLINE}
+                        strokeWidth="2"
+                    />
+                    <line
+                        x1="90"
+                        y1={y + 3}
+                        x2="280"
+                        y2={y + 3}
+                        stroke={flowing ? "#2D9CDB" : "#E3F2FB"}
+                        strokeWidth="2.5"
+                        strokeDasharray={flowing ? "6 4" : undefined}
+                        className={flowing ? "scene-flow" : undefined}
+                    />
                     {cups.map((x) => (
                         <g key={x}>
-                            <Plant type={parts.type} x={x} y={y - 8} scale={scale} vigor={parts.vigor}/>
-                            <rect x={x - 6} y={y - 10} width="12" height="5" rx="1.5" fill="#5B6B63"/>
+                            <Plant
+                                type={parts.type}
+                                x={x}
+                                y={y - 8}
+                                scale={scale}
+                                vigor={parts.vigor}
+                            />
+                            <rect
+                                x={x - 6}
+                                y={y - 10}
+                                width="12"
+                                height="5"
+                                rx="1.5"
+                                fill="#5B6B63"
+                            />
                         </g>
                     ))}
                 </g>
             ))}
-            <Dosers parts={parts} slots={[206, 228]} lid={172}/>
+            <Dosers parts={parts} slots={[206, 228]} lid={172} />
         </g>
     );
 }
 
 /** Torre vertical: la bomba sube la solución por dentro y baja por gravedad a cada bolsillo. */
 function TowerSystem(parts: Parts) {
-    const pockets: [number, "left" | "right"][] = [[70, "left"], [92, "right"], [114, "left"], [136, "right"]];
+    const pockets: [number, "left" | "right"][] = [
+        [70, "left"],
+        [92, "right"],
+        [114, "left"],
+        [136, "right"],
+    ];
     return (
         <g data-form="TOWER">
-            <Reservoir x={118} y={168} w={124}/>
-            <rect x="166" y="42" width="28" height="126" rx="4" fill="#FFFFFF" stroke={OUTLINE} strokeWidth="2"/>
+            <Reservoir x={118} y={168} w={124} />
+            <rect
+                x="166"
+                y="42"
+                width="28"
+                height="126"
+                rx="4"
+                fill="#FFFFFF"
+                stroke={OUTLINE}
+                strokeWidth="2"
+            />
             {parts.has("WATER_PUMP") && (
-                <WaterPump x={180} y={190} on={parts.on("WATER_PUMP")} pipes={["M180 183 L180 48"]}
-                           drips={[[173, 62], [187, 88], [173, 110], [187, 132]]}/>
+                <WaterPump
+                    x={180}
+                    y={190}
+                    on={parts.on("WATER_PUMP")}
+                    pipes={["M180 183 L180 48"]}
+                    drips={[
+                        [173, 62],
+                        [187, 88],
+                        [173, 110],
+                        [187, 132],
+                    ]}
+                />
             )}
-            <rect x="161" y="36" width="38" height="8" rx="3" fill={OUTLINE}/>
-            <Plant type={parts.type} x={180} y={37} scale={0.5} vigor={parts.vigor}/>
+            <rect x="161" y="36" width="38" height="8" rx="3" fill={OUTLINE} />
+            <Plant
+                type={parts.type}
+                x={180}
+                y={37}
+                scale={0.5}
+                vigor={parts.vigor}
+            />
             {pockets.map(([y, side]) => {
                 const sign = side === "left" ? -1 : 1;
                 const wall = side === "left" ? 166 : 194;
@@ -146,16 +286,31 @@ function TowerSystem(parts: Parts) {
                     <g key={y}>
                         <path
                             d={`M${wall} ${y + 4} L${wall + sign * 15} ${y - 6} L${wall + sign * 11} ${y - 12} L${wall} ${y - 4} Z`}
-                            fill="#FFFFFF" stroke={OUTLINE} strokeWidth="1.5"/>
+                            fill="#FFFFFF"
+                            stroke={OUTLINE}
+                            strokeWidth="1.5"
+                        />
                         <g transform={`rotate(${sign * 28} ${mouth} ${y - 9})`}>
-                            <Plant type={parts.type} x={mouth} y={y - 9} scale={0.42} vigor={parts.vigor}/>
+                            <Plant
+                                type={parts.type}
+                                x={mouth}
+                                y={y - 9}
+                                scale={0.42}
+                                vigor={parts.vigor}
+                            />
                         </g>
-                        <ellipse cx={wall + sign * 13} cy={y - 9} rx="4" ry="2" fill={parts.soil}
-                                 transform={`rotate(${sign * 28} ${mouth} ${y - 9})`}/>
+                        <ellipse
+                            cx={wall + sign * 13}
+                            cy={y - 9}
+                            rx="4"
+                            ry="2"
+                            fill={parts.soil}
+                            transform={`rotate(${sign * 28} ${mouth} ${y - 9})`}
+                        />
                     </g>
                 );
             })}
-            <Dosers parts={parts} slots={[214, 232]} lid={168}/>
+            <Dosers parts={parts} slots={[214, 232]} lid={168} />
         </g>
     );
 }
@@ -166,33 +321,93 @@ function RaftSystem(parts: Parts) {
     const scale = TALL.includes(parts.type) ? 0.6 : 0.75;
     return (
         <g data-form="RAFT">
-            <rect x="60" y="126" width="226" height={GROUND - 126} rx="4" fill="#FFFFFF" stroke={OUTLINE}
-                  strokeWidth="2"/>
-            <rect x="63" y="140" width="220" height={GROUND - 143} rx="2" fill="#2D9CDB" opacity="0.35"/>
+            <rect
+                x="60"
+                y="126"
+                width="226"
+                height={GROUND - 126}
+                rx="4"
+                fill="#FFFFFF"
+                stroke={OUTLINE}
+                strokeWidth="2"
+            />
+            <rect
+                x="63"
+                y="140"
+                width="220"
+                height={GROUND - 143}
+                rx="2"
+                fill="#2D9CDB"
+                opacity="0.35"
+            />
             {pots.map((x) => (
-                <g key={x} fill="none" stroke="#7FDBB0" strokeWidth="1.3" strokeLinecap="round">
-                    <path d={`M${x - 3} 144 q-4 12 0 24 q3 8 -2 14`}/>
-                    <path d={`M${x} 144 q3 14 0 28`}/>
-                    <path d={`M${x + 3} 144 q5 10 1 22`}/>
+                <g
+                    key={x}
+                    fill="none"
+                    stroke="#7FDBB0"
+                    strokeWidth="1.3"
+                    strokeLinecap="round"
+                >
+                    <path d={`M${x - 3} 144 q-4 12 0 24 q3 8 -2 14`} />
+                    <path d={`M${x} 144 q3 14 0 28`} />
+                    <path d={`M${x + 3} 144 q5 10 1 22`} />
                 </g>
             ))}
             {parts.has("WATER_PUMP") && (
                 <>
-                    <rect x="238" y="186" width="34" height="6" rx="3" fill="#5B6B63"/>
-                    <WaterPump x={304} y={193} on={parts.on("WATER_PUMP")}
-                               pipes={["M304 186 L304 118 L277 118 L277 188"]}
-                               bubbles={[[244, 184], [252, 180], [260, 184], [268, 180]]}/>
+                    <rect
+                        x="238"
+                        y="186"
+                        width="34"
+                        height="6"
+                        rx="3"
+                        fill="#5B6B63"
+                    />
+                    <WaterPump
+                        x={304}
+                        y={193}
+                        on={parts.on("WATER_PUMP")}
+                        pipes={["M304 186 L304 118 L277 118 L277 188"]}
+                        bubbles={[
+                            [244, 184],
+                            [252, 180],
+                            [260, 184],
+                            [268, 180],
+                        ]}
+                    />
                 </>
             )}
-            <rect x="92" y="134" width="178" height="10" rx="3" fill="#F2F7F4" stroke={OUTLINE} strokeWidth="1.5"/>
+            <rect
+                x="92"
+                y="134"
+                width="178"
+                height="10"
+                rx="3"
+                fill="#F2F7F4"
+                stroke={OUTLINE}
+                strokeWidth="1.5"
+            />
             {pots.map((x) => (
                 <g key={x}>
-                    <Plant type={parts.type} x={x} y={134} scale={scale} vigor={parts.vigor}/>
-                    <rect x={x - 7} y="132" width="14" height="7" rx="2" fill="#5B6B63"/>
+                    <Plant
+                        type={parts.type}
+                        x={x}
+                        y={134}
+                        scale={scale}
+                        vigor={parts.vigor}
+                    />
+                    <rect
+                        x={x - 7}
+                        y="132"
+                        width="14"
+                        height="7"
+                        rx="2"
+                        fill="#5B6B63"
+                    />
                 </g>
             ))}
-            <rect x="60" y="120" width="32" height="3" rx="1" fill="#5B6B63"/>
-            <Dosers parts={parts} slots={[68, 84]} lid={120}/>
+            <rect x="60" y="120" width="32" height="3" rx="1" fill="#5B6B63" />
+            <Dosers parts={parts} slots={[68, 84]} lid={120} />
         </g>
     );
 }
@@ -204,21 +419,29 @@ const SYSTEMS: Record<CropForm, (parts: Parts) => ReactNode> = {
     RAFT: RaftSystem,
 };
 
-const LIGHTS: Record<CropForm, { x: number; y: number; width: number; reach: number }> = {
-    POT: {x: 180, y: 30, width: 100, reach: 124},
-    NFT: {x: 185, y: 18, width: 206, reach: 150},
-    TOWER: {x: 180, y: 6, width: 110, reach: 168},
-    RAFT: {x: 176, y: 24, width: 200, reach: 134},
+const LIGHTS: Record<
+    CropForm,
+    { x: number; y: number; width: number; reach: number }
+> = {
+    POT: { x: 180, y: 30, width: 100, reach: 124 },
+    NFT: { x: 185, y: 18, width: 206, reach: 150 },
+    TOWER: { x: 180, y: 6, width: 110, reach: 168 },
+    RAFT: { x: 176, y: 24, width: 200, reach: 134 },
 };
 
 const FANS: Record<CropForm, { x: number; y: number }> = {
-    POT: {x: 44, y: 118},
-    NFT: {x: 36, y: 110},
-    TOWER: {x: 44, y: 112},
-    RAFT: {x: 30, y: 100},
+    POT: { x: 44, y: 118 },
+    NFT: { x: 36, y: 110 },
+    TOWER: { x: 44, y: 112 },
+    RAFT: { x: 30, y: 100 },
 };
 
-const HUMIDIFIERS: Record<CropForm, number> = {POT: 318, NFT: 330, TOWER: 318, RAFT: 336};
+const HUMIDIFIERS: Record<CropForm, number> = {
+    POT: 318,
+    NFT: 330,
+    TOWER: 318,
+    RAFT: 336,
+};
 
 /**
  * Ilustración fiel del cultivo: su forma (maceta, tubos NFT, torre o balsa), la especie con el color de su salud,
@@ -226,31 +449,62 @@ const HUMIDIFIERS: Record<CropForm, number> = {POT: 318, NFT: 330, TOWER: 318, R
  * mientras está encendido.
  */
 export function CropScene({
-                              form, type, installed, running, condition, setting, exposure, isDay, vigor, moisture,
-                              label
-                          }: CropSceneProps) {
+    form,
+    type,
+    installed,
+    running,
+    condition,
+    setting,
+    exposure,
+    isDay,
+    vigor,
+    moisture,
+    label,
+}: CropSceneProps) {
     const has = (actuator: ActuatorType) => installed.includes(actuator);
-    const on = (actuator: ActuatorType) => has(actuator) && running.has(actuator);
-    const parts: Parts = {has, on, type, vigor, soil: soilColor(moisture)};
+    const on = (actuator: ActuatorType) =>
+        has(actuator) && running.has(actuator);
+    const parts: Parts = { has, on, type, vigor, soil: soilColor(moisture) };
     const System = SYSTEMS[form] ?? PotSystem;
     const light = LIGHTS[form] ?? LIGHTS.POT;
     const fan = FANS[form] ?? FANS.POT;
     const id = `scene${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
     return (
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label}
-             className="crop-scene h-auto w-full rounded-xl">
+        <svg
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            role="img"
+            aria-label={label}
+            className="crop-scene h-auto w-full rounded-xl"
+        >
             <defs>
                 <linearGradient id={`${id}-light`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#F2B632" stopOpacity="0.5"/>
-                    <stop offset="1" stopColor="#F2B632" stopOpacity="0.06"/>
+                    <stop offset="0" stopColor="#F2B632" stopOpacity="0.5" />
+                    <stop offset="1" stopColor="#F2B632" stopOpacity="0.06" />
                 </linearGradient>
             </defs>
-            <Backdrop id={id} condition={condition} isDay={isDay} setting={setting} exposure={exposure}/>
-            {has("FAN") && <Fan x={fan.x} y={fan.y} on={on("FAN")}/>}
-            {has("HUMIDIFIER") && <Humidifier x={HUMIDIFIERS[form] ?? 318} on={on("HUMIDIFIER")}/>}
+            <Backdrop
+                id={id}
+                condition={condition}
+                isDay={isDay}
+                setting={setting}
+                exposure={exposure}
+            />
+            {has("FAN") && <Fan x={fan.x} y={fan.y} on={on("FAN")} />}
+            {has("HUMIDIFIER") && (
+                <Humidifier
+                    x={HUMIDIFIERS[form] ?? 318}
+                    on={on("HUMIDIFIER")}
+                />
+            )}
             <System {...parts} />
-            {has("UV_LIGHT") && <GrowLight {...light} on={on("UV_LIGHT")} glow={`${id}-light`}/>}
-            <Shelter setting={setting} exposure={exposure} isDay={isDay}/>
+            {has("UV_LIGHT") && (
+                <GrowLight
+                    {...light}
+                    on={on("UV_LIGHT")}
+                    glow={`${id}-light`}
+                />
+            )}
+            <Shelter setting={setting} exposure={exposure} isDay={isDay} />
         </svg>
     );
 }

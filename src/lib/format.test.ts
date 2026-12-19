@@ -1,5 +1,13 @@
-import {describe, expect, it} from "vitest";
-import {describeAction, formatDuration, formatHoursAhead, formatMetric, greeting, rangeStatus, timeAgo} from "./format";
+import { describe, expect, it } from "vitest";
+import {
+    describeAction,
+    formatDuration,
+    formatHoursAhead,
+    formatMetric,
+    greeting,
+    rangeStatus,
+    timeAgo,
+} from "./format";
 
 describe("formatMetric", () => {
     it("usa la unidad y los decimales de cada variable", () => {
@@ -15,7 +23,7 @@ describe("formatMetric", () => {
 });
 
 describe("rangeStatus", () => {
-    const range = {min: 5.5, max: 6.5, unit: "pH", label: "el pH"};
+    const range = { min: 5.5, max: 6.5, unit: "pH", label: "el pH" };
 
     it("clasifica respecto al rango ideal", () => {
         expect(rangeStatus(5, range)).toBe("low");
@@ -43,9 +51,15 @@ describe("timeAgo y greeting", () => {
 
 describe("acciones y duraciones", () => {
     it("describe las órdenes en lenguaje natural", () => {
-        expect(describeAction("WATER_PUMP", "ACTIVATE", 15)).toBe("Encender bomba de agua por 15 s");
-        expect(describeAction("UV_LIGHT", "ACTIVATE", 900)).toBe("Encender luz ultravioleta por 15 min");
-        expect(describeAction("FAN", "DEACTIVATE", 600)).toBe("Apagar ventilador");
+        expect(describeAction("WATER_PUMP", "ACTIVATE", 15)).toBe(
+            "Encender bomba de agua por 15 s",
+        );
+        expect(describeAction("UV_LIGHT", "ACTIVATE", 900)).toBe(
+            "Encender luz ultravioleta por 15 min",
+        );
+        expect(describeAction("FAN", "DEACTIVATE", 600)).toBe(
+            "Apagar ventilador",
+        );
     });
 
     it("redondea las horas que faltan para salir del rango", () => {
