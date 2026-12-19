@@ -2,7 +2,7 @@
    a que cargue la app, que lo reemplaza. Archivo aparte porque la CSP no admite estilos en línea. */
 body {
     margin: 0;
-    background: #F7FAF8;
+    background: #f7faf8;
 }
 
 .prerender {
@@ -13,8 +13,11 @@ body {
     display: grid;
     align-content: center;
     gap: 1rem;
-    color: #5B6B63;
-    font: 400 1rem/1.6 "Segoe UI", system-ui, sans-serif;
+    color: #5b6b63;
+    font:
+        400 1rem / 1.6 "Segoe UI",
+        system-ui,
+        sans-serif;
 }
 
 .prerender > * {
@@ -24,7 +27,7 @@ body {
 }
 
 .prerender h1 {
-    color: #0B3D2B;
+    color: #0b3d2b;
     font-size: clamp(1.75rem, 6vw, 2.5rem);
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -40,6 +43,6 @@ body {
 }
 
 .prerender a {
-    color: #067A52;
+    color: #067a52;
     font-weight: 600;
 }
